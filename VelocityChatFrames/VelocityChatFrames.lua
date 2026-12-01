@@ -42,7 +42,7 @@ local function OnLogin()
     { "PlayerData", NS.PlayerData.Init }, { "Reveal", NS.Reveal.Init }, { "Fading", NS.Fading.Init },
     { "Sticky", NS.Sticky.Init }, { "LineFormat", NS.LineFormat.Init },
     { "Scrollback", NS.Scrollback.Init },     -- restores saved lines before any live CHAT_MSG line lands
-    { "HideButtons", NS.HideButtons.Init }, { "EditModeLayout", NS.EditModeLayout.Init },
+    { "HideButtons", NS.HideButtons.Init }, { "ScrollToBottom", NS.ScrollToBottom.Init }, { "EditModeLayout", NS.EditModeLayout.Init },
     { "EditBox", NS.EditBox.Init }, { "TabMenu", NS.TabMenu.Init }, { "CopyText", NS.CopyText.Init },
     { "Options", NS.Options.Create },
   }

@@ -50,3 +50,7 @@ end
 function impl.SetLineFadeDuration(frame, secs)
   if frame.SetFadeDuration then frame:SetFadeDuration(secs) end
 end
+
+-- Forever: stock corner button (FloatingChatFrame.Mainline.xml 511); ChatFrameMixin:OnUpdate
+-- pulses its Flash while not AtBottom(). Nothing for us to drive.
+function impl.ScrollToBottomButton(frame) return frame.ScrollToBottomButton end

@@ -26,7 +26,7 @@ local function BuildRecord(frame)
     tab = _G[name .. "Tab"],
     buttonFrame = frame.buttonFrame or _G[name .. "ButtonFrame"],
     scrollBar = frame.ScrollBar,
-    scrollToBottom = frame.ScrollToBottomButton,
+    scrollToBottom = NS.Client.ScrollToBottomButton(frame),
     resizeButton = frame.ResizeButton,
     texturePieces = {},
     background = _G[name .. "Background"],

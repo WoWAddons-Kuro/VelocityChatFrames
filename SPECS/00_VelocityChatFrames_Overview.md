@@ -72,7 +72,7 @@ Verified against `_ref\blizzard\`.
 **Chat frames** — `ChatFrame1..N`, `NUM_CHAT_WINDOWS`, `CHAT_FRAMES`, `FCFDock_GetChatFrames(GENERAL_CHAT_DOCK)`, `FCFDock_GetSelectedWindow`; per window `_G[name.."Tab"]`, `.buttonFrame`, `.ScrollBar`, `.ScrollToBottomButton`, `.ResizeButton`, `.Selection` (ChatFrame1 only, Edit Mode), the pieces in `CHAT_FRAME_TEXTURES` (only `Background` is painted by the reveal; the eight border pieces sit outside the frame rect); `GENERAL_CHAT_DOCK.overflowButton`.
 Stock reveal: `FCF_FadeInChatFrame`, `FCF_FadeOutChatFrame`, `FCFTab_UpdateAlpha`, `ChatFrameUtil.GetTabAlphas/SetTabAlphas`, `DEFAULT_CHATFRAME_ALPHA`.
 
-**Message lines** — `SetFading`, `SetTimeVisible`, `SetFadeDuration`, `GetFadeDuration`, `ResetAllFadeTimes`, `SetTextCopyable`, `GatherSelectedText`, `ScrollToBottom`, `AtBottom`, `MarkDisplayDirty`, `AddOnDisplayRefreshedCallback(fn)`, `frame.visibleLines[i].messageInfo = { message, r, g, b, timestamp }`.
+**Message lines** — `SetFading`, `SetTimeVisible`, `SetFadeDuration`, `GetFadeDuration`, `ResetAllFadeTimes`, `SetTextCopyable`, `GatherSelectedText`, `ScrollToBottom`, `AtBottom`, `SetScrollOffset` (hooked for the scroll-to-bottom indicator), `MarkDisplayDirty`, `AddOnDisplayRefreshedCallback(fn)`, `frame.visibleLines[i].messageInfo = { message, r, g, b, timestamp }`; `ChatFrameConstants.ScrollToBottomFlashInterval`.
 
 **Sender names** — `ChatFrameUtil.AddSenderNameFilter(fn(event, decoratedName, ...))`, secret-safe on both clients. Channel prefixes via `CHAT_<TYPE>_GET` globals; numbered channels are prefixed separately inside the handler.
 

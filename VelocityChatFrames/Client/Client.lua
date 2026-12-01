@@ -16,4 +16,5 @@ Client.INTERFACE = {
   "CanSenseHover",        -- () -> true if a chat frame can get OnEnter/OnLeave while passing motion to the world
   "SetHoverSensing",      -- (frame, on) -> apply/remove pass-through motion sensing on a chat frame
   "SetLineFadeDuration",  -- (frame, secs) -> per-line fade-out duration, where the client exposes it
+  "ScrollToBottomButton", -- (frame) -> the corner scroll-to-bottom Button: Forever = stock frame.ScrollToBottomButton; Era = ours (.vcfOwned)
 }

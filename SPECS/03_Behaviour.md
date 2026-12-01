@@ -135,6 +135,32 @@ Options page: copy of VQT's `Options.lua` pattern (scroll canvas, `Section`/`Che
 
 Global disable must undo everything live: reveal guard off + one `FCF_FadeOutChatFrame` per window, sticky restored to stock (`sticky = ChatTypeInfo` original values captured at login), fading restored to 120 s, formatting hooks guarded by `enabled`.
 
+## Scroll-to-bottom indicator (`Core\ScrollToBottom.lua`, `Client.ScrollToBottomButton`)
+
+Forever ships a 17×15 `frame.ScrollToBottomButton` in the window's bottom-right corner (`FloatingChatFrame.Mainline.xml` 511) whose `Flash` texture `ChatFrameMixin:OnUpdate` pulses while `not frame:AtBottom()`. Era has no corner button: its "scroll to end" lives in the button column (`ChatFrameNButtonFrameBottomButton`), which `HideScrollButtons` removes. VCF gives Era the same corner button.
+
+- **Visible only while scrolled up.** `shown = not frame:AtBottom()` (`scrollOffset ~= 0`). At bottom: hidden, animation stopped, `EnableMouse(false)` so no dead strip (Principle 1).
+- **Pulses like Forever** while shown: an `AnimationGroup` (Alpha 0→1, 1→0, end delays `ChatFrameConstants.ScrollToBottomFlashInterval`) — engine-driven, no Lua ticker (Principle 4).
+- **Detection:** `hooksecurefunc(frame, "SetScrollOffset", …)` per window — the single choke point for wheel, `ScrollUp/Down`, `ScrollToBottom` and new-message offset bumps (`ScrollingMessageFrame.lua` 202). `SetOnScrollChangedCallback` is a single slot; not taken, to stay out of other addons' way.
+- **Click:** `PlaySound(SOUNDKIT.IG_CHAT_BOTTOM); frame:ScrollToBottom()` (stock behaviour).
+- **Art:** atlas `minimal-scrollbar-arrow-returntobottom` (+`-over`, `-down`) when `C_Texture.GetAtlasInfo` finds it; else `Interface\ChatFrame\UI-ChatIcon-ScrollEnd-Up/Down`.
+- **Client interface:** `Client.ScrollToBottomButton(frame) -> Button|nil`. Forever returns the stock `frame.ScrollToBottomButton` (stock `OnUpdate` keeps driving it; VCF only hooks for parity). Era lazily creates `frame.vcfScrollToBottom` — **never** `frame.ScrollToBottomButton`, which Era's `FCF_UpdateScrollbarAnchors` would read.
+- `Windows.lua` stores it as `rec.scrollToBottom`; `Reveal.ApplyChrome` already leaves it alone while `.Flash.FlashAnim:IsPlaying()`, so the Era button exposes the same `Flash`/`FlashAnim` keys.
+- Not part of `HideScrollButtons`; no setting (always on). Disable: hide + stop.
+
+```
+-- pseudocode
+function ScrollToBottom.Update(rec)
+  local b = rec.scrollToBottom; if not b or not b.vcfOwned then return end  -- Forever: stock drives it
+  local shown = Settings.IsEnabled() and not rec.frame:AtBottom()
+  b:SetShown(shown); b:EnableMouse(shown)
+  if shown then b.Flash:Show(); b.Flash.FlashAnim:Play() else b.Flash.FlashAnim:Stop(); b.Flash:Hide() end
+end
+Windows.OnNewRecord(rec -> hooksecurefunc(rec.frame, "SetScrollOffset", -> Update(rec)))
+```
+
+- [x] Era corner button, verified in game (pulse while scrolled up, gone at bottom, click returns to bottom)
+
 ## Open Questions
 
 - Per-window fade delay (Prat had it per frame). Not ported until missed.

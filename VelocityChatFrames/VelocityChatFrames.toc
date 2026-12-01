@@ -29,6 +29,7 @@ Core\Scrollback.lua
 Core\PlayerData.lua
 Core\LineFormat.lua
 Core\HideButtons.lua
+Core\ScrollToBottom.lua
 Core\EditModeLayout.lua
 Core\EditBox.lua
 Core\TabMenu.lua
