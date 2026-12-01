@@ -15,6 +15,7 @@ Settings.DEFAULTS = {
   HoverPausesFade = true,                    -- pointer over a window: nothing fades; on leave, fresh delay
   OwnInputExtendsFade = true,                -- after a line you sent, hold lines longer
   OwnInputFadeSeconds = 30,                  -- how long (5..180)
+  ScrolledUpTimeoutSeconds = 90,             -- a window left scrolled up fades and returns to the bottom after this (30..300; 0 = never)
   Sticky = {
     SAY = true, YELL = false, PARTY = true, RAID = true, RAID_WARNING = true,
     INSTANCE_CHAT = false, GUILD = false, OFFICER = true, WHISPER = false,

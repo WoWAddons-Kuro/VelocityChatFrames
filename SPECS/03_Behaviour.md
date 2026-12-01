@@ -161,6 +161,16 @@ Windows.OnNewRecord(rec -> hooksecurefunc(rec.frame, "SetScrollOffset", -> Updat
 
 - [x] Era corner button, verified in game (pulse while scrolled up, gone at bottom, click returns to bottom)
 
+### Scrolled-up timeout (`ScrolledUpTimeoutSeconds`, default 90; 0 = never)
+
+A window left scrolled up never fades under stock rules (`CanEffectivelyFade` requires `AtBottom()`), so an old page would sit on screen indefinitely. After `ScrolledUpTimeoutSeconds` of idleness every scrolled-up window returns to the bottom and its lines fade out from that moment: stamp every history entry and `overrideFadeTimestamp` to `now − TimeVisible` (every line exactly "due"), then `SetScrollOffset(0)` — **not** `ScrollToBottom()`, which calls `ResetAllFadeTimes` and would re-show the page. Stock `RefreshDisplay` then runs each line from alpha 1 to 0 over `LineFadeDurationSeconds`. (A whole-frame alpha fade *before* the snap was tried first: lines that arrived while scrolled up are younger than `LineFadeSeconds` and popped back at full alpha.)
+
+- **Idle** = no mouse wheel over ANY window or tab (one shared timer; a wheel turn anywhere restarts it for all), no corner-button click, no edit-box activity (`OnEditFocusGained` / `OnTextChanged` / `OnEditFocusLost` on every `ChatFrameNEditBox`), not in Edit Mode. If the timer fires while typing it is simply re-armed.
+- `SetScrollOffset` is deliberately **not** input: stock `AddMessage` calls `ScrollUp()` on a scrolled-up window to hold the view (`ScrollingMessageFrame.lua` 12), so in combat the offset changes every line and a timer keyed on it never expired. It only drives the indicator.
+- Slider: 0.5 min … 5 min in 30 s steps, plus one notch past the right end shown as **never** (stored as 0).
+
+- [x] Scrolled-up timeout, verified in game (snap then page fades out; wheel or typing anywhere resets; combat lines do not reset)
+
 ## Open Questions
 
 - Per-window fade delay (Prat had it per frame). Not ported until missed.

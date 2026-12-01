@@ -115,6 +115,31 @@ function Options.Create()
   lines:Add(Check(lines, "OwnInputExtendsFade", "Hold lines longer after you say something", "After a line you sent (say, guild, party, whisper...), the window that shows it keeps its lines for the time below before falling back to the normal fade. Other windows are not affected."), 26)
   lines:Add(Slider(lines, "VelocityChatFramesOptOwnFade", "OwnInputFadeSeconds", 30, 5, 180, 5,
     function(v) return string.format("Hold for %d s after your own line", v) end), 44, -6)
+  -- Scrolled-up timeout: 30 s .. 5 min in 30 s steps; one extra notch at the right (330) is "never",
+  -- stored as ScrolledUpTimeoutSeconds = 0. Custom slider because the stored value != the knob value.
+  do
+    local NEVER = 330
+    local holder = CreateFrame("Frame", nil, lines); holder:SetSize(BOX_W - 2 * PAD, 44)
+    local label = holder:CreateFontString(nil, "ARTWORK", "GameFontHighlight"); label:SetPoint("TOPLEFT", 4, 0)
+    local s = CreateFrame("Slider", "VelocityChatFramesOptScrolledUp", holder, "OptionsSliderTemplate")
+    s:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 2, -6); s:SetWidth(220)
+    s:SetMinMaxValues(30, NEVER); s:SetValueStep(30); s:SetObeyStepOnDrag(true)
+    _G[s:GetName() .. "Low"]:SetText("0.5 min"); _G[s:GetName() .. "High"]:SetText("never"); _G[s:GetName() .. "Text"]:SetText("")
+    local function lbl(secs)
+      if secs <= 0 then return "A window left scrolled up stays there until you scroll it back" end
+      return string.format("A window left scrolled up fades and returns to the bottom after %s", secs < 60 and (secs .. " s") or string.format("%.1f min", secs / 60))
+    end
+    local function toSecs(knob) knob = math.floor(knob / 30 + 0.5) * 30; return knob >= NEVER and 0 or knob end
+    local function toKnob(secs) return (secs == nil or secs <= 0) and NEVER or secs end
+    s:SetScript("OnValueChanged", function(self, v)
+      local secs = toSecs(v)
+      if db().ScrolledUpTimeoutSeconds == secs then return end
+      db().ScrolledUpTimeoutSeconds = secs; label:SetText(lbl(secs)); NS.OnSettingChanged("ScrolledUpTimeoutSeconds")
+    end)
+    holder.Update = function() local secs = db().ScrolledUpTimeoutSeconds; if secs == nil then secs = 90 end; s:SetValue(toKnob(secs)); label:SetText(lbl(secs)) end
+    widgets[#widgets + 1] = holder
+    lines:Add(holder, 44, -6)
+  end
   lines:Add(Check(lines, "Timestamps", "Timestamps", "Prefix every line with the time it arrived (uses the game's own timestamp setting, HH:MM)."), 26, -10)
   lines:Add(Check(lines, "ShortChannelTags", "Short channel tags", "[G] instead of [Guild], [P] instead of [Party], [W From] / [W To] for whispers, and so on."), 26)
   lines:Add(Check(lines, "ShowLevelInName", "Show level in sender names", "[3:Kuro Ragemane] when the sender's level is known from your guild roster, friends list, group, target or mouseover."), 26)
